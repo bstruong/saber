@@ -35,8 +35,10 @@ scope, and `Reminder` creation all exist and are exercised by
 `spec/services/drift_detector_spec.rb` and
 `spec/jobs/drift_detection_job_spec.rb`. `DriftDetector#remind` guards on
 `person.reminders.active.exists?` before creating — the idempotency
-guarantee is real, not aspirational. This is the project's strongest
-interview-defensibility hook, and it's real.
+guarantee is real, not aspirational. Drift detection is the core feature
+because it turns stored contacts into an active practice of staying in
+touch: the system genuinely computes relationship health, it does not
+just store data.
 
 ### Storage layers
 
@@ -107,7 +109,7 @@ Six tables: `persons`, `contact_methods`, `important_dates`,
 - Fly.io — Rails API + PostgreSQL (primary, per README)
 - Vercel — React frontend (locked over Fly.io/Cloudflare Pages, see M10
   decision below)
-- GCP (Cloud Run + Cloud SQL) — documented alternative, portfolio signal only
+- GCP (Cloud Run + Cloud SQL): documented secondary deployment alternative
 - Nothing in-repo yet implements any of this: no `fly.toml`, no Vercel
   config. `config/deploy.yml` (Kamal) is present but is unconfigured
   `rails new` scaffold (placeholder IP `192.168.0.1`, placeholder registry

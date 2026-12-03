@@ -1,6 +1,8 @@
-# Personal Relationship Manager: Rails 8 API + React 19
+# Saber
 
-A personal tool for tending the relationships that matter. Records the people you know, your interactions with them, the life events that shape those relationships, and how long it has been since you last connected.
+Saber is a personal relationship CRM with drift detection and outreach prompting. It records the people you know, your interactions with them, and how long it has been since you last connected, then nudges you when a relationship has gone quiet. Built for a single user who wants to maintain meaningful relationships, not a sales pipeline.
+
+**Status:** Active. Phase 2 frontend work is underway (Contact List UI).
 
 ---
 
@@ -42,7 +44,7 @@ Rails API and React frontend are deployed as separate services — the industry 
 
 **Why rule-based prompts over LLM?** Deterministic, fast, zero external dependencies, zero latency, zero cost. The core loop ships first; LLM experimentation comes after it's proven.
 
-**Why Fly.io over GCP as primary?** 30-minute setup vs 2–4 hours. $0–5/month vs $20–40/month. GCP is documented as a secondary deployment option for portfolio signal.
+**Why Fly.io over GCP as primary?** 30-minute setup vs 2 to 4 hours. $0 to 5/month vs $20 to 40/month. GCP remains documented as a secondary deployment option.
 
 ---
 
@@ -54,7 +56,7 @@ Each person has a connection score (5–20) computed across five dimensions — 
 
 ---
 
-## Running Locally
+## Quick start
 
 **Prerequisites:** Ruby 3.4+, PostgreSQL 16, Redis
 
@@ -77,22 +79,24 @@ npm run dev
 
 UI available at `http://localhost:5173`.
 
+See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and pull request guidance.
+
 ---
 
-## Status
+## Roadmap
 
 | Milestone | Description | Status |
 |---|---|---|
-| M1 | Rails API foundation — schema, models, auth, testing setup | Done |
-| M2 | Core API endpoints — people CRUD, connection score, cadence | Done |
-| M3 | Dashboard API — drift detection, reminders, prompt generation | Done |
-| M4 | Interactions API — append-only with side-effect coordination | Done |
+| M1 | Rails API foundation: schema, models, auth, testing setup | Done |
+| M2 | Core API endpoints: people CRUD, connection score, cadence | Done |
+| M3 | Dashboard API: drift detection, reminders, prompt generation | Done |
+| M4 | Interactions API: append-only with side-effect coordination | Done |
 | [M5](https://github.com/bstruong/saber/milestone/1) | React frontend foundation | Done |
 | [M6](https://github.com/bstruong/saber/milestone/2) | Dashboard UI | Done |
 | [M7](https://github.com/bstruong/saber/milestone/3) | Contact List UI | **Active** |
 | [M8](https://github.com/bstruong/saber/milestone/4) | Contact Detail UI | Planned |
 | [M9](https://github.com/bstruong/saber/milestone/5) | Add/Edit Contact UI | Planned |
-| [M10](https://github.com/bstruong/saber/milestone/6) | Production deployment — Fly.io + frontend | Planned |
-| [M11](https://github.com/bstruong/saber/milestone/7) | Lightning talk prep | Planned |
+| [M10](https://github.com/bstruong/saber/milestone/6) | Production deployment: Fly.io + frontend | Planned |
+| [M11](https://github.com/bstruong/saber/milestone/7) | Demo and talk prep | Planned |
 
-Active work, design decisions, and open mockup questions are tracked in [issues](https://github.com/bstruong/saber/issues) (grouped by milestone) and the [SABER project board](https://github.com/users/bstruong/projects/1). Cross-project view: [Personal Workboard](https://github.com/users/bstruong/projects/3).
+Active work and design decisions are tracked in [issues](https://github.com/bstruong/saber/issues) (grouped by milestone) and the [Saber project board](https://github.com/users/bstruong/projects/1).

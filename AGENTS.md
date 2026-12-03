@@ -29,10 +29,11 @@ Each stage maps to a concrete system component:
 `DriftDetector` (service), `DriftDetectionJob` (job), `PromptGenerator`,
 `Person.needs_reconnection` scope, and `Reminder` creation all exist and
 are exercised by their own specs. `DriftDetector#remind` guards on
-`person.reminders.active.exists?` before creating — the idempotency
-guarantee is real, not aspirational. This is the project's strongest
-interview-defensibility hook, and it holds up: the system genuinely
-computes relationship health, it doesn't just store data.
+`person.reminders.active.exists?` before creating: the idempotency
+guarantee is real, not aspirational. Drift detection is the core feature
+because it turns stored contacts into an active practice of staying in
+touch: the system genuinely computes relationship health, it does not
+just store data.
 
 ### Locked Architectural Principles
 
@@ -214,12 +215,12 @@ blocked by the job-backend issue above.
 
 These constraints apply to any agent working in this repository.
 
-**Write-first: interview-relevant code belongs to the project owner.**
-The owner writes all service objects, migrations, and test assertions
-themselves — this is deliberate, to keep those skills sharp rather than
-offload them. This applies specifically to the future Pocket ID OIDC
-migration too: when that work starts, the strategy/integration code is
-the owner's to write.
+**Write-first: core domain logic belongs to the maintainer.**
+The maintainer writes all service objects, migrations, and test
+assertions themselves. This keeps core domain logic owned by the
+maintainer rather than offloaded to agents. This applies specifically to
+the future Pocket ID OIDC migration too: when that work starts, the
+strategy/integration code is the maintainer's to write.
 
 An agent may draft:
 - Config files (Rails config, CI config, linter config, Kamal/Docker manifests)
