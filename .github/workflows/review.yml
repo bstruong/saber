@@ -1,0 +1,55 @@
+# Free Shrek review: size, acceptance criteria, and silent production stubs.
+name: Review
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review, labeled, unlabeled]
+concurrency:
+  group: review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  review:
+    name: Shrek Review
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Review gates and sticky verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE_REF: ${{ github.event.pull_request.base.sha }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          LARGE: ${{ contains(github.event.pull_request.labels.*.name, 'large-change-approved') }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          fail=0
+          B=""
+          churn=$(git diff --numstat "$(git merge-base HEAD "$BASE_REF")" HEAD | awk '{n+=$1+$2} END {print n+0}') || fail=1
+          if [[ "$churn" -gt 150 && "$LARGE" != true ]]; then
+            fail=1; B+=$'- [BLOCKER] Diff exceeds 150 LOC.\n'
+          fi
+          out=$(mktemp)
+          if ! GITHUB_OUTPUT="$out" python3 scripts/check-acceptance.py; then
+            fail=1; B+=$'- [BLOCKER] Acceptance and stub checks failed — see Review job logs.\n'
+          fi
+          if ! python3 -B scripts/test_check_acceptance.py; then
+            fail=1; B+=$'- [BLOCKER] Acceptance checker tests failed.\n'
+          fi
+          warnings=$(sed -n '/^warnings<</,/^SHREK_END$/p' "$out" | sed '1d;$d')
+          [[ -z "$warnings" ]] || B+=$"$warnings"$'\n'
+          if [[ $fail -eq 0 ]]; then V=APPROVED; else V=FLAGGED; fi
+          M='<!-- saber-shrek-review -->'
+          BODY="$M"$'\n'"## Shrek Review"$'\n\n'"**Verdict: $V**"$'\n\n'"$B"
+          ID=$(gh api "repos/$REPO/issues/$PR/comments" --paginate --jq ".[] | select(.body | contains(\"$M\")) | .id" | head -n1 || true)
+          if [[ -n "$ID" ]]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$ID" -f body="$BODY" >/dev/null || exit 1
+          else
+            gh api --method POST "repos/$REPO/issues/$PR/comments" -f body="$BODY" >/dev/null || exit 1
+          fi
+          exit "$fail"
